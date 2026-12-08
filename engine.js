@@ -200,11 +200,25 @@
     if (kong.includes(hb)) add('神煞', -3, `時支${hb}落日柱空亡（${kong.join('')}）`);
     if (['庚辰', '庚戌', '壬辰', '戊戌'].includes(gz[2])) add('神煞', 0, `日柱${gz[2]}為魁罡（個性剛強，好壞參半）`);
 
-    // 與父母生肖
-    (opts.parentBranches || []).forEach((pb) => {
-      if (CHONG(pb, db)) add('親子', -4, `日支${db}沖父/母生肖（${ZODIAC[bi(pb)]}）`);
-      if (CHONG(pb, hb)) add('親子', -2, `時支${hb}沖父/母生肖（${ZODIAC[bi(pb)]}）`);
-      if (isLiuhe(pb, db) || banhe(pb, db)) add('親子', 1, `日支${db}與父/母生肖（${ZODIAC[bi(pb)]}）相合`);
+    // 與父母合盤：年支（生肖）與日柱
+    (opts.parents || []).forEach((par) => {
+      const pb = par.yearBranch, who = par.label;
+      if (pb) {
+        if (CHONG(pb, db)) add('親子', -4, `日支${db}沖${who}生肖（${ZODIAC[bi(pb)]}）`);
+        if (CHONG(pb, hb)) add('親子', -2, `時支${hb}沖${who}生肖（${ZODIAC[bi(pb)]}）`);
+        if (isLiuhe(pb, db) || banhe(pb, db)) add('親子', 1, `日支${db}與${who}生肖（${ZODIAC[bi(pb)]}）相合`);
+      }
+      if (par.dayGz) {
+        const ps = par.dayGz[0], pd = par.dayGz[1];
+        const bc = CHONG(pd, db), sc = isGanChong(ps, dm);
+        if (bc && sc) add('親子', -6, `日柱${gz[2]}與${who}日柱${par.dayGz}天剋地沖`);
+        else if (bc) add('親子', -4, `日支${db}沖${who}日支${pd}`);
+        else if (sc) add('親子', -1.5, `日干${dm}沖剋${who}日干${ps}`);
+        if (isLiuhe(pd, db)) add('親子', 2, `日支${db}與${who}日支${pd}六合`);
+        else if (banhe(pd, db)) add('親子', 1.5, `日支${db}與${who}日支${pd}半合`);
+        if (isGanhe(ps, dm)) add('親子', 1.5, `日干${dm}與${who}日干${ps}相合`);
+        if (isHai(pd, db)) add('親子', -1, `日支${db}與${who}日支${pd}相害`);
+      }
     });
 
     let score = reasons.reduce((a, r) => a + r.pts, 0);

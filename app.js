@@ -43,6 +43,12 @@
     return E.BRANCHES[((Number(y) - 4) % 12 + 12) % 12];
   }
 
+  // 固定設定：爸爸 1984/10/27、媽媽 1984/08/11（年柱、日柱以節氣曆法計算）
+  const PARENTS = [['爸爸', 1984, 10, 27], ['媽媽', 1984, 8, 11]].map(([label, y, m, d]) => {
+    const ec = Solar.fromYmdHms(y, m, d, 12, 0, 0).getLunar().getEightChar();
+    return { label, yearBranch: ec.getYear()[1], dayGz: ec.getDay() };
+  });
+
   function getOpts() {
     return {
       sect: Number($('sect').value),
@@ -51,7 +57,7 @@
       tzMeridian: 120,
       gender: $('gender').value,
       wBazi: wB(),
-      parentBranches: [yearBranch($('dadYear').value), yearBranch($('momYear').value)].filter(Boolean),
+      parents: PARENTS,
     };
   }
 

@@ -50,7 +50,7 @@
       <label class="check"><input type="checkbox" id="dayOnly" checked> 只看醫院常規時段（07:00–19:00）</label>
       <button id="run">開始計算</button>
     </div>
-    <p class="fixed">固定設定：寶寶 <b>男</b>　爸爸 <b>1984/10/27</b>、媽媽 <b>1984/08/11</b>（皆甲子年，屬鼠）</p>
+    <p class="fixed">固定設定：寶寶 <b>男</b>　爸爸 <b>1984/10/27</b>、媽媽 <b>1984/08/11</b>（皆甲子年屬鼠；爸爸日柱甲午、媽媽日柱丁丑，已納入親子合盤評分）</p>
     <input type="hidden" id="gender" value="男"><input type="hidden" id="dadYear" value="1984"><input type="hidden" id="momYear" value="1984">
     <div class="progress"><div id="bar"></div><span id="ptext"></span></div>
   </section>
@@ -84,6 +84,7 @@
       <li><b>醫療安全永遠優先。</b>剖腹日期一般建議在 39 週以後，請先與婦產科醫師確認可安排的日期與時段，再從中挑時辰。</li>
       <li>八字以節氣定月柱：2027/1/5 22:10 交「小寒」，之前是<b>庚子月</b>，之後是<b>辛丑月</b>；2/4 立春前年柱都是<b>丙午</b>（屬馬）。</li>
       <li>八字評分項目：日主強弱是否中和（30）、五行是否齊全（15）、喜用神得力（20+）、冬月調候需火（10）、刑沖合會（10±）、貴人／文昌／祿等神煞。</li>
+      <li>親子合盤：寶寶的日支、時支與爸媽生肖（子）的沖合，以及寶寶日柱與爸爸日柱（甲午）、媽媽日柱（丁丑）的沖合。寶寶屬馬與爸媽屬鼠的子午沖在立春前避不掉，每個時辰都一樣，所以不計分。</li>
       <li>紫微評分項目：命宮主星與亮度（廟旺利陷）、三方四正的六吉星（輔弼、昌曲、魁鉞）、祿存、六煞（羊陀火鈴空劫）、生年四化。2027/1 出生的生年干都是丙，所以<b>廉貞化忌</b>落在哪一宮會影響分數。</li>
       <li>這些分數是依照傳統命理常見原則寫成的程式規則，只能當<b>篩選參考</b>，不能代替專業命理師的完整論命。挑出 2～3 個候選時辰後，可以再請老師細看。</li>
       <li>使用的開源函式庫：<a href="https://github.com/6tail/lunar-javascript">lunar-javascript</a>（曆法／八字）、<a href="https://github.com/SylarLong/iztro">iztro</a>（紫微斗數排盤）。</li>
