@@ -149,3 +149,6 @@ table.rank td.gz { letter-spacing: .08em; }
 #ranking { overflow-x: auto; }
 .note ul { padding-left: 20px; font-size: .9rem; }
 .note li { margin: 5px 0; }
+
+.fixed { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
+.fixed b { color: var(--ink); }

@@ -3,7 +3,7 @@
   const E = window.Engine;
   const WEEKDAY = '日一二三四五六';
   const DAY_KS = [4, 5, 6, 7, 8, 9]; // 辰～酉
-  const FIELDS = ['start', 'end', 'gender', 'city', 'dadYear', 'momYear', 'sect', 'trueSolar', 'wBazi', 'dayOnly'];
+  const FIELDS = ['start', 'end', 'city', 'sect', 'trueSolar', 'wBazi', 'dayOnly'];
 
   let results = new Map();
   let days = [];
@@ -324,7 +324,6 @@
     if (selected) showDetail(selected);
   };
   $('dayOnly').onchange = () => { saveSettings(); renderGrid(); renderRanking(); };
-  $('gender').onchange = () => { saveSettings(); if (selected) showDetail(selected); };
 
   loadSettings();
   $('wbLabel').textContent = $('wBazi').value;
