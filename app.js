@@ -172,8 +172,11 @@
   }
 
   function renderGrid() {
-    const tbl = $('grid');
-    const week = weeks[curWeek] || [];
+    $('grid').innerHTML = gridHtml(curWeek);
+  }
+
+  function gridHtml(wi) {
+    const week = weeks[wi] || [];
     const ks = visibleKs();
     // 本週前三名
     const scored = [];
@@ -214,7 +217,7 @@
       html += '</tr>';
     });
     html += '</tbody>';
-    tbl.innerHTML = html;
+    return html;
   }
 
   function renderRanking() {
@@ -256,14 +259,22 @@
     if (!r) return;
     selected = k;
     renderGrid();
+    const el = $('detail');
+    el.innerHTML = '<div class="dbtns"><button id="pdfOne">匯出此時辰 PDF</button><button class="close" id="closeDetail">✕</button></div>' + detailHtml(r);
+    el.hidden = false;
+    $('closeDetail').onclick = () => { el.hidden = true; selected = null; renderGrid(); };
+    $('pdfOne').onclick = () => exportPdf('one');
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function detailHtml(r) {
     const b = r.bazi, z = r.ziwei;
     const opts = getOpts();
     let yun = null;
     try { yun = E.daYun(r.y, r.m, r.d, r.k, opts); } catch (_) { /* ignore */ }
     const wd = WEEKDAY[new Date(Date.UTC(r.y, r.m - 1, r.d)).getUTCDay()];
     const names = ['年柱', '月柱', '日柱', '時柱'];
-    let h = `<button class="close" id="closeDetail">✕</button>`;
-    h += `<h2>${r.y}/${r.m}/${r.d}（週${wd}）${E.SHICHEN[r.k].name}　<span class="big">${totalOf(r).toFixed(1)} 分</span></h2>`;
+    let h = `<h2>${r.y}/${r.m}/${r.d}（週${wd}）${E.SHICHEN[r.k].name}　<span class="big">${totalOf(r).toFixed(1)} 分</span></h2>`;
     h += `<p class="clock">建議鐘錶時間：<b>${E.fmtClock(r.clockStart + 15)} – ${E.fmtClock(r.clockEnd - 15)}</b>（完整時辰 ${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}${opts.trueSolar ? `，已校正真太陽時 ${r.offset >= 0 ? '+' : ''}${r.offset.toFixed(1)} 分` : ''}）</p>`;
     r.warnings.forEach((w) => { h += `<p class="warnbox">⚠ ${w}</p>`; });
 
@@ -289,12 +300,52 @@
     h += ziweiBoard(z, r);
     h += reasonList(z.reasons);
     h += '</div></div>';
-    const el = $('detail');
-    el.innerHTML = h;
-    el.hidden = false;
-    $('closeDetail').onclick = () => { el.hidden = true; selected = null; renderGrid(); };
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return h;
   }
+
+  // ---------- 匯出 PDF（使用瀏覽器列印，另存為 PDF） ----------
+  function buildPrint(mode) {
+    const o = getOpts();
+    const city = $('city').selectedOptions[0].textContent;
+    const today = new Date();
+    const stamp = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+    let h = '';
+    if (mode === 'one') {
+      const r = results.get(selected);
+      h += `<div class="phead"><h1>寶寶剖腹產擇時 · 時辰命盤</h1><p>寶寶男　爸爸 1984/10/27、媽媽 1984/08/11　出生地 ${city}　製表 ${stamp}</p></div>`;
+      h += `<div class="pdetail first">${detailHtml(r)}</div>`;
+    } else {
+      const ks = new Set(visibleKs());
+      const top = [...results.values()].filter((r) => ks.has(r.k)).sort((a, b) => totalOf(b) - totalOf(a)).slice(0, 5);
+      h += `<div class="phead"><h1>寶寶剖腹產擇時報告</h1>`
+        + `<p>期間 ${$('start').value} ～ ${$('end').value}　寶寶男　爸爸 1984/10/27、媽媽 1984/08/11　出生地 ${city}</p>`
+        + `<p>權重：八字 ${Math.round(o.wBazi * 100)}%、紫微 ${Math.round((1 - o.wBazi) * 100)}%　農民曆${almOn() ? '計入總分' : '不計分'}　`
+        + `${o.trueSolar ? '已校正真太陽時' : '未校正真太陽時'}　子時${o.sect === 1 ? ' 23:00 換日' : ' 00:00 換日'}　`
+        + `${$('dayOnly').checked ? '只列 07:00–19:00 時段' : '列出全部時辰'}　製表 ${stamp}</p></div>`;
+      h += `<h2>排行榜（前 15 名）</h2>${$('ranking').innerHTML}`;
+      weeks.forEach((w, i) => {
+        const a = w[0], z = w[w.length - 1];
+        h += `<div class="pweek"><h2>第 ${i + 1} 週　${a.m}/${a.d}–${z.m}/${z.d}</h2><table class="grid">${gridHtml(i)}</table></div>`;
+      });
+      h += '<p class="pnote">格內數字為總分；「八」八字分、「紫」紫微分、「曆」農民曆加減分；★ 為該週前三名；時間為實際鐘錶時間。</p>';
+      top.forEach((r, i) => { h += `<div class="pdetail"><p class="prank">第 ${i + 1} 名</p>${detailHtml(r)}</div>`; });
+      h += '<p class="pnote">本報告的分數是依傳統命理常見原則寫成的程式規則，只供篩選參考，不能代替專業命理師論命。剖腹日期與時段請以婦產科醫師的評估為準。</p>';
+    }
+    $('printArea').innerHTML = h;
+  }
+
+  function exportPdf(mode) {
+    if (!results.size || results.size < days.length * 12) { alert('還在計算中，請等計算完成再匯出'); return; }
+    if (mode === 'one' && !results.get(selected)) return;
+    buildPrint(mode);
+    const old = document.title;
+    const r = mode === 'one' ? results.get(selected) : null;
+    document.title = r ? `寶寶擇時_${r.y}-${r.m}-${r.d}_${E.SHICHEN[r.k].name}` : `寶寶擇時報告_${$('start').value}_${$('end').value}`;
+    const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    window.print();
+  }
+  window.__buildPrint = buildPrint;
 
   function almanacHtml(r) {
     const a = r.almanac, d = a.day, t = a.time;
@@ -353,6 +404,7 @@
     if (t) showDetail(t.dataset.k);
   });
   $('run').onclick = run;
+  $('exportPdf').onclick = () => exportPdf('all');
   $('wBazi').oninput = () => {
     $('wbLabel').textContent = $('wBazi').value;
     $('wzLabel').textContent = 100 - $('wBazi').value;

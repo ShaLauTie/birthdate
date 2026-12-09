@@ -83,21 +83,21 @@ nav#weeks button.on small { color: #f5dcd8; }
 .legend .star, .legend .warn-dot { margin-left: 12px; }
 
 .grid-wrap { overflow-x: auto; }
-table#grid { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 640px; }
-#grid th { font-weight: 600; font-size: .85rem; text-align: center; padding: 4px; }
-#grid th small, #grid td small { display: block; font-weight: 400; color: var(--muted); font-size: .7rem; }
-#grid th.dcol { text-align: left; white-space: nowrap; padding-right: 8px; }
-#grid td {
+table.grid { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 640px; }
+table.grid th { font-weight: 600; font-size: .85rem; text-align: center; padding: 4px; }
+table.grid th small, table.grid td small { display: block; font-weight: 400; color: var(--muted); font-size: .7rem; }
+table.grid th.dcol { text-align: left; white-space: nowrap; padding-right: 8px; }
+table.grid td {
   text-align: center; border-radius: 8px; padding: 6px 2px; cursor: pointer; position: relative; min-width: 70px;
   transition: transform .1s, box-shadow .1s;
 }
-#grid td:hover { transform: scale(1.05); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); z-index: 1; }
-#grid td b { font-size: 1.15rem; }
-#grid td.dark { color: #fff; }
-#grid td.dark small { color: rgba(255, 255, 255, .85); }
-#grid td.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
-#grid td.pending { background: #f3efe9; color: var(--muted); cursor: default; }
-#grid td .clk { font-size: .64rem; }
+table.grid td:hover { transform: scale(1.05); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); z-index: 1; }
+table.grid td b { font-size: 1.15rem; }
+table.grid td.dark { color: #fff; }
+table.grid td.dark small { color: rgba(255, 255, 255, .85); }
+table.grid td.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+table.grid td.pending { background: #f3efe9; color: var(--muted); cursor: default; }
+table.grid td .clk { font-size: .64rem; }
 .star { color: var(--gold); position: absolute; top: 1px; left: 4px; font-size: .9rem; text-shadow: 0 0 2px #fff; }
 .legend .star, .legend .warn-dot { position: static; }
 .warn-dot {
@@ -106,7 +106,14 @@ table#grid { border-collapse: separate; border-spacing: 4px; width: 100%; min-wi
 }
 .hint { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
 
-#detail .close { position: absolute; right: 14px; top: 12px; border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+#detail .dbtns { position: absolute; right: 14px; top: 10px; display: flex; gap: 8px; align-items: center; }
+#detail .close { border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+#detail #pdfOne, button.ghost {
+  background: #fff; color: var(--accent); border: 1.5px solid var(--accent); padding: 7px 16px; border-radius: 10px; cursor: pointer; font-weight: 600;
+}
+#detail #pdfOne { padding: 4px 12px; font-size: .82rem; }
+#detail #pdfOne:hover, button.ghost:hover { background: #fdf0ec; }
+#detail h2 { padding-right: 190px; }
 #detail .big { color: var(--accent); }
 #detail .clock { background: #fbf3e6; border-radius: 8px; padding: 8px 12px; }
 .warnbox { background: #fff4d6; border: 1px solid #f0d58a; border-radius: 8px; padding: 8px 12px; }
@@ -163,10 +170,10 @@ table.rank td.gz { letter-spacing: .08em; }
 .fixed { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
 .fixed b { color: var(--ink); }
 
-#grid th small.alm i { font-style: normal; border-radius: 4px; padding: 0 4px; margin-right: 4px; color: #fff; }
-#grid th small.alm i.good { background: var(--gold); }
-#grid th small.alm i.bad { background: #6b6560; }
-#grid td .tl { font-size: .64rem; }
+table.grid th small.alm i { font-style: normal; border-radius: 4px; padding: 0 4px; margin-right: 4px; color: #fff; }
+table.grid th small.alm i.good { background: var(--gold); }
+table.grid th small.alm i.bad { background: #6b6560; }
+table.grid td .tl { font-size: .64rem; }
 .almanac { border-bottom: 1px solid var(--line); margin-bottom: 14px; padding-bottom: 6px; }
 .alm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: .88rem; }
 .alm-grid .wide { grid-column: 1 / -1; }
@@ -175,3 +182,43 @@ table.rank td.gz { letter-spacing: .08em; }
 .chip { display: inline-block; border: 1px solid var(--line); border-radius: 12px; padding: 0 8px; margin: 2px 4px 2px 0; font-size: .82rem; }
 .chip.yi { background: #eef7f0; border-color: #b9dcc3; color: #21663d; }
 .chip.ji { background: #fbeeee; border-color: #e6bcbc; color: #a12b2b; }
+
+/* ---------- 列印／匯出 PDF ---------- */
+#printArea { display: none; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html { font-size: 10.5px; }
+  body { background: #fff; }
+  table.grid td small { white-space: nowrap; font-size: .62rem; }
+  table.grid th.dcol { padding-right: 4px; }
+  table.grid th.dcol small { font-size: .66rem; }
+  body > header, main { display: none !important; }
+  #printArea { display: block; }
+  #printArea h1 { color: var(--accent); margin: 0 0 4px; font-size: 20px; letter-spacing: .1em; }
+  #printArea h2 { margin: 12px 0 6px; font-size: 14px; }
+  .phead { border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 8px; }
+  .phead p { margin: 2px 0; color: #555; }
+  .pweek { break-inside: avoid; }
+  .pdetail { break-before: page; }
+  .pdetail.first { break-before: auto; }
+  .prank { display: inline-block; background: var(--accent); color: #fff; border-radius: 12px; padding: 1px 12px; margin: 0 0 6px; font-weight: 700; }
+  .pnote { color: #666; margin: 8px 0; }
+  table.grid { min-width: 0; border-spacing: 2px; }
+  table.grid td { min-width: 0; padding: 3px 1px; }
+  table.grid td b { font-size: 13px; }
+  table.grid td.sel { outline: none; }
+  table.rank { font-size: 10.5px; }
+  table.rank th, table.rank td { padding: 3px 5px; }
+  .cols { grid-template-columns: 1fr 1.15fr; gap: 14px; }
+  .pdetail h2 { font-size: 16px; }
+  .board { font-size: 8.5px; }
+  .board .pal { min-height: 64px; padding: 2px; }
+  .board .maj { font-size: 9.5px; }
+  table.pillars .gzrow td { font-size: 18px; }
+  ul.reasons { font-size: 10px; margin: 6px 0; }
+  ul.reasons li { padding: 1px 0; }
+  .alm-grid { font-size: 10.5px; gap: 3px 16px; }
+  .chip { font-size: 10px; padding: 0 5px; margin: 1px 3px 1px 0; }
+  .almanac, .pillars, .board, .elbars, .yun { break-inside: avoid; }
+}
