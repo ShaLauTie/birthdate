@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>寶寶剖腹產擇時</h1>
-  <p class="sub">八字 × 紫微斗數 · 逐週逐時辰評分</p>
+  <p class="sub">八字 × 紫微斗數 × 農民曆 · 逐週逐時辰評分</p>
 </header>
 
 <main>
@@ -43,10 +43,11 @@
     </div>
     <div class="row">
       <label class="grow">八字與紫微權重
-        <span class="weight"><span>八字 <b id="wbLabel">60</b>%</span>
+        <span class="weight"><span class="wb">八字 <b id="wbLabel">60</b>%</span>
         <input type="range" id="wBazi" min="0" max="100" value="60" step="10">
-        <span>紫微 <b id="wzLabel">40</b>%</span></span>
+        <span class="wz">紫微 <b id="wzLabel">40</b>%</span></span>
       </label>
+      <label class="check"><input type="checkbox" id="useAlmanac" checked> 農民曆吉凶計入總分</label>
       <label class="check"><input type="checkbox" id="dayOnly" checked> 只看醫院常規時段（07:00–19:00）</label>
       <button id="run">開始計算</button>
     </div>
@@ -85,6 +86,7 @@
       <li>八字以節氣定月柱：2027/1/5 22:10 交「小寒」，之前是<b>庚子月</b>，之後是<b>辛丑月</b>；2/4 立春前年柱都是<b>丙午</b>（屬馬）。</li>
       <li>八字評分項目：日主強弱是否中和（30）、五行是否齊全（15）、喜用神得力（20+）、冬月調候需火（10）、刑沖合會（10±）、貴人／文昌／祿等神煞。</li>
       <li>親子合盤：寶寶的日支、時支與爸媽生肖（子）的沖合，以及寶寶日柱與爸爸日柱（甲午）、媽媽日柱（丁丑）的沖合。寶寶屬馬與爸媽屬鼠的子午沖在立春前避不掉，每個時辰都一樣，所以不計分。</li>
+      <li>農民曆：每天顯示建除十二神、黃道／黑道日、沖煞，點開時辰可看當日宜忌、吉神凶煞、胎神、彭祖百忌與時辰吉凶。計分只用三項：黃道日 +2／黑道日 −1；建除（成、開 +2，定、除、危、執 +1，閉 −1，破 −3）；黃道吉時 +3／黑道凶時 −2。直接加減在總分上，可用上方勾選框關閉。</li>
       <li>紫微評分項目：命宮主星與亮度（廟旺利陷）、三方四正的六吉星（輔弼、昌曲、魁鉞）、祿存、六煞（羊陀火鈴空劫）、生年四化。2027/1 出生的生年干都是丙，所以<b>廉貞化忌</b>落在哪一宮會影響分數。</li>
       <li>這些分數是依照傳統命理常見原則寫成的程式規則，只能當<b>篩選參考</b>，不能代替專業命理師的完整論命。挑出 2～3 個候選時辰後，可以再請老師細看。</li>
       <li>使用的開源函式庫：<a href="https://github.com/6tail/lunar-javascript">lunar-javascript</a>（曆法／八字）、<a href="https://github.com/SylarLong/iztro">iztro</a>（紫微斗數排盤）。</li>

@@ -3,7 +3,7 @@
   const E = window.Engine;
   const WEEKDAY = '日一二三四五六';
   const DAY_KS = [4, 5, 6, 7, 8, 9]; // 辰～酉
-  const FIELDS = ['start', 'end', 'city', 'sect', 'trueSolar', 'wBazi', 'dayOnly'];
+  const FIELDS = ['start', 'end', 'city', 'sect', 'useAlmanac', 'trueSolar', 'wBazi', 'dayOnly'];
 
   let results = new Map();
   let days = [];
@@ -16,7 +16,9 @@
 
   const key = (y, m, d, k) => `${y}-${m}-${d}-${k}`;
   const wB = () => Number($('wBazi').value) / 100;
-  const totalOf = (r) => wB() * r.bazi.score + (1 - wB()) * r.ziwei.score - (r.warnings.length ? 5 : 0);
+  const almOn = () => $('useAlmanac').checked;
+  const totalOf = (r) => wB() * r.bazi.score + (1 - wB()) * r.ziwei.score - (r.warnings.length ? 5 : 0) + (almOn() ? r.almanac.adj : 0);
+  const sgn = (v) => (v > 0 ? '+' : '') + v;
   const visibleKs = () => ($('dayOnly').checked ? DAY_KS : [...Array(12).keys()]);
 
   // ---------- 設定存取 ----------
@@ -191,7 +193,11 @@
     week.forEach((d) => {
       const any = results.get(key(d.y, d.m, d.d, 6)) || results.get(key(d.y, d.m, d.d, ks[0]));
       html += `<tr><th class="dcol"><b>${d.m}/${d.d}</b> 週${WEEKDAY[d.wd]}`;
-      if (any) html += `<small>${any.gz[2]}日 · 農曆${any.lunarStr}</small>`;
+      if (any) {
+        const ad = any.almanac.day;
+        html += `<small>${any.gz[2]}日 · 農曆${ad.lunar}${ad.jieQi ? ' · ' + ad.jieQi : ''}</small>`
+          + `<small class="alm"><i class="${ad.tianShenType === '黃道' ? 'good' : 'bad'}">${ad.tianShenType}</i>${ad.zhiXing}日 · 沖${ad.chong.animal}</small>`;
+      }
       html += '</th>';
       ks.forEach((k) => {
         const kk = key(d.y, d.m, d.d, k);
@@ -201,7 +207,8 @@
         const dark = t > 63;
         html += `<td data-k="${kk}" class="${kk === selected ? 'sel' : ''} ${dark ? 'dark' : ''}" style="background:${color(t)}">`
           + `${top.has(kk) ? '<span class="star">★</span>' : ''}${r.warnings.length ? '<span class="warn-dot">!</span>' : ''}`
-          + `<b>${t.toFixed(0)}</b><small>八${r.bazi.score.toFixed(0)}·紫${r.ziwei.score.toFixed(0)}</small>`
+          + `<b>${t.toFixed(0)}</b><small>八${r.bazi.score.toFixed(0)}·紫${r.ziwei.score.toFixed(0)}${almOn() ? '·曆' + sgn(r.almanac.adj) : ''}</small>`
+          + `<small class="tl">${r.almanac.time.tianShenType}${r.almanac.time.luck}時</small>`
           + `<small class="clk">${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}</small></td>`;
       });
       html += '</tr>';
@@ -214,7 +221,7 @@
     const ks = new Set(visibleKs());
     const list = [...results.values()].filter((r) => ks.has(r.k)).sort((a, b) => totalOf(b) - totalOf(a)).slice(0, 15);
     if (!list.length) { $('ranking').innerHTML = '<p class="hint">計算後顯示</p>'; return; }
-    let html = '<table class="rank"><thead><tr><th>#</th><th>日期</th><th>時辰（鐘錶時間）</th><th>四柱</th><th>總分</th><th>八字</th><th>紫微</th><th>命宮主星</th></tr></thead><tbody>';
+    let html = '<table class="rank"><thead><tr><th>#</th><th>日期</th><th>時辰（鐘錶時間）</th><th>四柱</th><th>總分</th><th>八字</th><th>紫微</th><th>農民曆</th><th>命宮主星</th></tr></thead><tbody>';
     list.forEach((r, i) => {
       const wd = WEEKDAY[new Date(Date.UTC(r.y, r.m - 1, r.d)).getUTCDay()];
       const ming = r.ziwei.four[0];
@@ -222,6 +229,7 @@
         + `<td>${E.SHICHEN[r.k].name} ${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}</td>`
         + `<td class="gz">${r.gz.join(' ')}</td><td><b>${totalOf(r).toFixed(1)}</b></td>`
         + `<td>${r.bazi.score.toFixed(0)}</td><td>${r.ziwei.score.toFixed(0)}</td>`
+        + `<td>${sgn(r.almanac.adj)}　${r.almanac.day.zhiXing}日·${r.almanac.time.tianShenType}${r.almanac.time.luck}時</td>`
         + `<td>${ming.majors.join('、') || '（無主星）'}</td></tr>`;
     });
     html += '</tbody></table>';
@@ -259,6 +267,7 @@
     h += `<p class="clock">建議鐘錶時間：<b>${E.fmtClock(r.clockStart + 15)} – ${E.fmtClock(r.clockEnd - 15)}</b>（完整時辰 ${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}${opts.trueSolar ? `，已校正真太陽時 ${r.offset >= 0 ? '+' : ''}${r.offset.toFixed(1)} 分` : ''}）</p>`;
     r.warnings.forEach((w) => { h += `<p class="warnbox">⚠ ${w}</p>`; });
 
+    h += almanacHtml(r);
     h += '<div class="cols"><div>';
     h += `<h3>八字 <span class="pill">${b.score.toFixed(0)} 分</span></h3>`;
     h += '<table class="pillars"><tr><th></th>' + names.map((n) => `<th>${n}</th>`).join('') + '</tr>';
@@ -285,6 +294,29 @@
     el.hidden = false;
     $('closeDetail').onclick = () => { el.hidden = true; selected = null; renderGrid(); };
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function almanacHtml(r) {
+    const a = r.almanac, d = a.day, t = a.time;
+    const chips = (arr, cls) => (arr.length ? arr.map((x) => `<span class="chip ${cls}">${x}</span>`).join('') : '<span class="chip">無</span>');
+    const note = (c) => (c.animal === '鼠' ? '（與爸媽生肖相沖）' : c.animal === '馬' ? '（與寶寶生肖相沖）' : '');
+    let h = `<div class="almanac"><h3>農民曆 <span class="pill">${sgn(a.adj)} 分${almOn() ? '' : '（未計入）'}</span></h3>`;
+    h += '<div class="alm-grid">';
+    h += `<div><b>農曆</b>丙午年 ${d.lunar}${d.jieQi ? '（' + d.jieQi + '）' : ''}　${r.gz[2]}日</div>`;
+    h += `<div><b>日沖煞</b>${d.chong.text}${note(d.chong)}</div>`;
+    h += `<div><b>建除／天神</b>${d.zhiXing}日　${d.tianShen}（${d.tianShenType}）　${d.xiu}</div>`;
+    h += `<div><b>胎神</b>${d.tai}</div>`;
+    h += `<div class="wide"><b>今日宜</b>${chips(d.yi, 'yi')}</div>`;
+    h += `<div class="wide"><b>今日忌</b>${chips(d.ji, 'ji')}</div>`;
+    h += `<div class="wide"><b>吉神宜趨</b>${d.jiShen.join('、') || '無'}</div>`;
+    h += `<div class="wide"><b>凶煞宜忌</b>${d.xiongSha.join('、') || '無'}</div>`;
+    h += `<div class="wide"><b>彭祖百忌</b>${d.pengzu.join('　')}</div>`;
+    h += `<div><b>${E.SHICHEN[r.k].name}吉凶</b><span class="chip ${t.luck === '吉' ? 'yi' : 'ji'}">${t.tianShen}・${t.tianShenType}${t.luck}時</span></div>`;
+    h += `<div><b>時沖煞</b>${t.chong.text}${note(t.chong)}</div>`;
+    h += `<div class="wide"><b>時宜</b>${chips(t.yi, 'yi')}</div>`;
+    h += `<div class="wide"><b>時忌</b>${chips(t.ji, 'ji')}</div>`;
+    h += '</div>' + reasonList(a.reasons) + '</div>';
+    return h;
   }
 
   function ziweiBoard(z, r) {
@@ -324,15 +356,19 @@
   $('wBazi').oninput = () => {
     $('wbLabel').textContent = $('wBazi').value;
     $('wzLabel').textContent = 100 - $('wBazi').value;
+    paintBar();
     saveSettings();
     renderGrid();
     renderRanking();
     if (selected) showDetail(selected);
   };
   $('dayOnly').onchange = () => { saveSettings(); renderGrid(); renderRanking(); };
+  $('useAlmanac').onchange = () => { saveSettings(); renderGrid(); renderRanking(); if (selected) showDetail(selected); };
+  const paintBar = () => $('wBazi').style.setProperty('--p', $('wBazi').value + '%');
 
   loadSettings();
   $('wbLabel').textContent = $('wBazi').value;
   $('wzLabel').textContent = 100 - $('wBazi').value;
+  paintBar();
   run();
 })();

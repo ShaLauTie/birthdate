@@ -296,6 +296,50 @@
     };
   }
 
+
+  // ---------- 農民曆 ----------
+  // lunar-javascript 輸出為簡體，這裡轉成繁體（字表涵蓋 2024–2030 所有宜忌、神煞用字）
+  const S2T_S = '订开匮黄马财无东盖殓鸡词讼猪进谢启钻坟斋动时厌门仓问祸毕乌诸见贵陈龙纳车庙归宁学医竖丧阴护宝厕长带还乡会亲机涂满驿鸣对虚厨炉灾尝参馀将贼库头疮桥产临圣气栖绘仪摇复并远种执败经络织张坏击酱药肠阳游离难敌强颠轸猎风腊后帐闭续触扫挂补渔饰墙养发阵针娄货内结网专错雇佣废寿惊蛰愿穷习艺筑谷单纯鸟断蚁冲处岁绝闰';
+  const S2T_T = '訂開匱黃馬財無東蓋殮雞詞訟豬進謝啟鑽墳齋動時厭門倉問禍畢烏諸見貴陳龍納車廟歸寧學醫豎喪陰護寶廁長帶還鄉會親機塗滿驛鳴對虛廚爐災嘗參餘將賊庫頭瘡橋產臨聖氣棲繪儀搖復並遠種執敗經絡織張壞擊醬藥腸陽遊離難敵強顛軫獵風臘後帳閉續觸掃掛補漁飾牆養髮陣針婁貨內結網專錯僱傭廢壽驚蟄願窮習藝築穀單純鳥斷蟻沖處歲絕閏';
+  const s2t = (str) => String(str).split('').map((c) => { const i = S2T_S.indexOf(c); return i < 0 ? c : S2T_T[i]; }).join('').replace(/天後/g, '天后');
+  const ZHIXING_PTS = { 破: -3, 成: 2, 開: 2, 定: 1, 除: 1, 危: 1, 執: 1, 閉: -1, 建: 0, 滿: 0, 平: 0, 收: 0 };
+  const chongFmt = (desc, sha) => {
+    const m = /\((..)\)(.)/.exec(desc);
+    return m ? { animal: s2t(m[2]), gz: m[1], sha: s2t(sha), text: `沖${s2t(m[2])}（${m[1]}）煞${s2t(sha)}` } : { animal: '', gz: '', sha: '', text: s2t(desc) };
+  };
+  function almanacOf(l) {
+    const list = (a) => (a || []).map(s2t).filter((x) => x && x !== '無');
+    const day = {
+      lunar: s2t(l.getMonthInChinese()) + '月' + s2t(l.getDayInChinese()),
+      yi: list(l.getDayYi()),
+      ji: list(l.getDayJi()),
+      chong: chongFmt(l.getDayChongDesc(), l.getDaySha()),
+      zhiXing: s2t(l.getZhiXing()),
+      tianShen: s2t(l.getDayTianShen()),
+      tianShenType: s2t(l.getDayTianShenType()),
+      jiShen: list(l.getDayJiShen()),
+      xiongSha: list(l.getDayXiongSha()),
+      tai: s2t(l.getDayPositionTai()),
+      pengzu: [s2t(l.getPengZuGan()), s2t(l.getPengZuZhi())],
+      xiu: s2t(l.getXiu()) + '宿（' + s2t(l.getXiuLuck()) + '）',
+      jieQi: s2t(l.getJieQi() || ''),
+    };
+    const time = {
+      yi: list(l.getTimeYi()),
+      ji: list(l.getTimeJi()),
+      tianShen: s2t(l.getTimeTianShen()),
+      tianShenType: s2t(l.getTimeTianShenType()),
+      luck: s2t(l.getTimeTianShenLuck()),
+      chong: chongFmt(l.getTimeChongDesc(), l.getTimeSha()),
+    };
+    const reasons = [];
+    const add = (pts, text) => reasons.push({ cat: '農民曆', pts, text });
+    add(day.tianShenType === '黃道' ? 2 : -1, `日值${day.tianShen}（${day.tianShenType}日）`);
+    add(ZHIXING_PTS[day.zhiXing] || 0, `建除十二神：${day.zhiXing}日`);
+    add(time.luck === '吉' ? 3 : -2, `時辰值${time.tianShen}（${time.tianShenType}${time.luck}時）`);
+    return { day, time, reasons, adj: reasons.reduce((a, r) => a + r.pts, 0) };
+  }
+
   // ---------- 一個時辰的完整評估 ----------
   // k: 0..11 (子..亥)
   function evaluateSlot(y, m, d, k, opts) {
@@ -330,6 +374,7 @@
       warnings,
       bazi,
       ziwei,
+      almanac: almanacOf(mid.lunar),
       total: warnings.length ? total - 5 : total,
     };
   }

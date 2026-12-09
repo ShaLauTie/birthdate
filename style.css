@@ -50,7 +50,17 @@ input[type=date], input[type=number], select {
 }
 input[type=number] { width: 120px; }
 .weight { display: flex; align-items: center; gap: 10px; color: var(--ink); }
-.weight input { flex: 1; accent-color: var(--accent); }
+.weight .wb b, .weight .wb { color: var(--accent); }
+.weight .wz b, .weight .wz { color: #5b4a9e; }
+.weight input[type=range] {
+  flex: 1; -webkit-appearance: none; appearance: none; height: 12px; border-radius: 6px; outline-offset: 4px;
+  background: linear-gradient(to right, var(--accent) 0 var(--p, 60%), #5b4a9e var(--p, 60%) 100%);
+}
+.weight input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); cursor: pointer;
+}
+.weight input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); cursor: pointer; }
+.weight input[type=range]::-moz-range-track { background: transparent; }
 button#run {
   background: var(--accent); color: #fff; border: 0; padding: 9px 22px; border-radius: 10px; cursor: pointer; font-weight: 600;
 }
@@ -152,3 +162,16 @@ table.rank td.gz { letter-spacing: .08em; }
 
 .fixed { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
 .fixed b { color: var(--ink); }
+
+#grid th small.alm i { font-style: normal; border-radius: 4px; padding: 0 4px; margin-right: 4px; color: #fff; }
+#grid th small.alm i.good { background: var(--gold); }
+#grid th small.alm i.bad { background: #6b6560; }
+#grid td .tl { font-size: .64rem; }
+.almanac { border-bottom: 1px solid var(--line); margin-bottom: 14px; padding-bottom: 6px; }
+.alm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: .88rem; }
+.alm-grid .wide { grid-column: 1 / -1; }
+.alm-grid b { display: inline-block; min-width: 6.6em; color: var(--muted); font-weight: 600; font-size: .8rem; }
+@media (max-width: 700px) { .alm-grid { grid-template-columns: 1fr; } }
+.chip { display: inline-block; border: 1px solid var(--line); border-radius: 12px; padding: 0 8px; margin: 2px 4px 2px 0; font-size: .82rem; }
+.chip.yi { background: #eef7f0; border-color: #b9dcc3; color: #21663d; }
+.chip.ji { background: #fbeeee; border-color: #e6bcbc; color: #a12b2b; }
