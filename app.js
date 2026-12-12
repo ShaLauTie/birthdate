@@ -32,7 +32,7 @@
   // ---------- 設定存取 ----------
   function loadSettings() {
     try {
-      const s = JSON.parse(localStorage.getItem('birthdate-settings') || '{}');
+      const s = JSON.parse(localStorage.getItem('birthdate-settings-v2') || '{}');
       FIELDS.forEach((f) => {
         if (s[f] === undefined) return;
         const el = $(f);
@@ -44,7 +44,7 @@
   function saveSettings() {
     const s = {};
     FIELDS.forEach((f) => { const el = $(f); s[f] = el.type === 'checkbox' ? el.checked : el.value; });
-    localStorage.setItem('birthdate-settings', JSON.stringify(s));
+    localStorage.setItem('birthdate-settings-v2', JSON.stringify(s));
   }
 
   function yearBranch(y) {
@@ -367,7 +367,7 @@
   function tongshuHtml(r) {
     const ts = tsOf(r);
     if (!ts.has) {
-      return `<div class="almanac tsbox"><h3>通書（農民曆本）</h3><p class="hint">這一天還沒有通書資料（目前只抄錄到 1/15），不加減分。</p></div>`;
+      return `<div class="almanac tsbox"><h3>通書（農民曆本）</h3><p class="hint">這一天不在通書資料範圍內（只收錄到剖腹期限 1/15），不加減分。</p></div>`;
     }
     const e = ts.entry;
     const chips = (str, cls) => (str ? str.split('、').map((x) => `<span class="chip ${cls}">${x}</span>`).join('') : '<span class="chip">無</span>');
