@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>寶寶剖腹產擇時</h1>
-  <p class="sub">八字 × 紫微斗數 × 農民曆 · 逐週逐時辰評分</p>
+  <p class="sub">八字 × 紫微斗數 × 農民曆 × 通書 · 逐週逐時辰評分</p>
 </header>
 
 <main>
@@ -48,6 +48,7 @@
         <span class="wz">紫微 <b id="wzLabel">40</b>%</span></span>
       </label>
       <label class="check"><input type="checkbox" id="useAlmanac" checked> 農民曆吉凶計入總分</label>
+      <label class="check"><input type="checkbox" id="useTongshu" checked> 通書吉時計入總分</label>
       <label class="check"><input type="checkbox" id="dayOnly" checked> 只看醫院常規時段（07:00–19:00）</label>
       <button id="run">開始計算</button>
       <button id="exportPdf" class="ghost">匯出 PDF</button>
@@ -68,6 +69,7 @@
       <span class="sw" style="--c:var(--s7)"></span>高
       <span class="star">★</span>本週前三名
       <span class="warn-dot">!</span>交節氣，要特別注意
+      <span class="tsdot">吉</span>通書每日吉時
     </div>
     <div class="grid-wrap"><table id="grid" class="grid"></table></div>
     <p class="hint">點任一格可看完整命盤分析。格子裡的時間是換算真太陽時後的「實際鐘錶時間」，建議把手術時間排在區間中段，前後各留約 15 分鐘緩衝。</p>
@@ -88,6 +90,7 @@
       <li>八字評分項目：日主強弱是否中和（30）、五行是否齊全（15）、喜用神得力（20+）、冬月調候需火（10）、刑沖合會（10±）、貴人／文昌／祿等神煞。</li>
       <li>親子合盤：寶寶的日支、時支與爸媽生肖（子）的沖合，以及寶寶日柱與爸爸日柱（甲午）、媽媽日柱（丁丑）的沖合。寶寶屬馬與爸媽屬鼠的子午沖在立春前避不掉，每個時辰都一樣，所以不計分。</li>
       <li>農民曆：每天顯示建除十二神、黃道／黑道日、沖煞，點開時辰可看當日宜忌、吉神凶煞、胎神、彭祖百忌與時辰吉凶。計分只用三項：黃道日 +2／黑道日 −1；建除（成、開 +2，定、除、危、執 +1，閉 −1，破 −3）；黃道吉時 +3／黑道凶時 −2。直接加減在總分上，可用上方勾選框關閉。</li>
+      <li>通書（農民曆本）：依你提供的農民曆照片抄錄（參閱林先知通書便覽），目前有 1/1–1/15。計分：時辰列在「每日吉時」+4、不在 −2；天月德日、天月德合日 +2，歲德、歲德合、月德日 +1；日值月破大耗、受死日 −6，紅紗正煞 −5，交節日（1/5）−2。直接加減在總分上，可用上方勾選框關閉。</li>
       <li>紫微評分項目：命宮主星與亮度（廟旺利陷）、三方四正的六吉星（輔弼、昌曲、魁鉞）、祿存、六煞（羊陀火鈴空劫）、生年四化。2027/1 出生的生年干都是丙，所以<b>廉貞化忌</b>落在哪一宮會影響分數。</li>
       <li>這些分數是依照傳統命理常見原則寫成的程式規則，只能當<b>篩選參考</b>，不能代替專業命理師的完整論命。挑出 2～3 個候選時辰後，可以再請老師細看。</li>
       <li>匯出 PDF：按「匯出 PDF」會開啟瀏覽器的列印視窗，目的地選「另存為 PDF」即可。完整報告包含排行榜、每一週的評分表和前 5 名的完整命盤；點開某個時辰後按「匯出此時辰 PDF」則只匯出那一個命盤。</li>
@@ -100,6 +103,7 @@
 <script src="vendor/lunar.js"></script>
 <script src="vendor/iztro.min.js"></script>
 <script src="engine.js"></script>
+<script src="tongshu.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

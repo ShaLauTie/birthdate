@@ -222,3 +222,9 @@ table.grid td .tl { font-size: .64rem; }
   .chip { font-size: 10px; padding: 0 5px; margin: 1px 3px 1px 0; }
   .almanac, .pillars, .board, .elbars, .yun { break-inside: avoid; }
 }
+
+.tsdot { position: absolute; bottom: 3px; right: 4px; background: var(--gold); color: #fff; border-radius: 4px; font-size: .62rem; line-height: 1.3; padding: 0 3px; font-weight: 700; }
+.legend .tsdot { position: static; margin-left: 12px; }
+table.grid th small.alm.ts { color: #7a5a1c; }
+.chip.now { outline: 2px solid #21663d; font-weight: 700; }
+.tsbox h3 { color: #7a5a1c; }

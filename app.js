@@ -3,7 +3,7 @@
   const E = window.Engine;
   const WEEKDAY = '日一二三四五六';
   const DAY_KS = [4, 5, 6, 7, 8, 9]; // 辰～酉
-  const FIELDS = ['start', 'end', 'city', 'sect', 'useAlmanac', 'trueSolar', 'wBazi', 'dayOnly'];
+  const FIELDS = ['start', 'end', 'city', 'sect', 'useAlmanac', 'useTongshu', 'trueSolar', 'wBazi', 'dayOnly'];
 
   let results = new Map();
   let days = [];
@@ -17,7 +17,15 @@
   const key = (y, m, d, k) => `${y}-${m}-${d}-${k}`;
   const wB = () => Number($('wBazi').value) / 100;
   const almOn = () => $('useAlmanac').checked;
-  const totalOf = (r) => wB() * r.bazi.score + (1 - wB()) * r.ziwei.score - (r.warnings.length ? 5 : 0) + (almOn() ? r.almanac.adj : 0);
+  const tsOn = () => $('useTongshu').checked;
+  const tsCache = new Map();
+  const tsOf = (r) => {
+    const kk = key(r.y, r.m, r.d, r.k);
+    if (!tsCache.has(kk)) tsCache.set(kk, window.Tongshu.evaluate(r.y, r.m, r.d, E.BRANCHES[r.k]));
+    return tsCache.get(kk);
+  };
+  const totalOf = (r) => wB() * r.bazi.score + (1 - wB()) * r.ziwei.score - (r.warnings.length ? 5 : 0)
+    + (almOn() ? r.almanac.adj : 0) + (tsOn() ? tsOf(r).adj : 0);
   const sgn = (v) => (v > 0 ? '+' : '') + v;
   const visibleKs = () => ($('dayOnly').checked ? DAY_KS : [...Array(12).keys()]);
 
@@ -200,6 +208,12 @@
         const ad = any.almanac.day;
         html += `<small>${any.gz[2]}日 · 農曆${ad.lunar}${ad.jieQi ? ' · ' + ad.jieQi : ''}</small>`
           + `<small class="alm"><i class="${ad.tianShenType === '黃道' ? 'good' : 'bad'}">${ad.tianShenType}</i>${ad.zhiXing}日 · 沖${ad.chong.animal}</small>`;
+        const ts = tsOf(any);
+        if (ts.has) {
+          const e = ts.entry;
+          const tag = e.bad ? `<i class="bad">${(e.bad.match(/月破|受死|紅紗|節後/) || ['凶'])[0]}</i>` : e.de ? `<i class="good">${e.de.replace('日', '')}</i>` : '';
+          html += `<small class="alm ts">${tag}通書吉時 ${e.jishi}</small>`;
+        }
       }
       html += '</th>';
       ks.forEach((k) => {
@@ -210,7 +224,8 @@
         const dark = t > 63;
         html += `<td data-k="${kk}" class="${kk === selected ? 'sel' : ''} ${dark ? 'dark' : ''}" style="background:${color(t)}">`
           + `${top.has(kk) ? '<span class="star">★</span>' : ''}${r.warnings.length ? '<span class="warn-dot">!</span>' : ''}`
-          + `<b>${t.toFixed(0)}</b><small>八${r.bazi.score.toFixed(0)}·紫${r.ziwei.score.toFixed(0)}${almOn() ? '·曆' + sgn(r.almanac.adj) : ''}</small>`
+          + `${tsOf(r).lucky ? '<span class="tsdot" title="通書吉時">吉</span>' : ''}`
+          + `<b>${t.toFixed(0)}</b><small>八${r.bazi.score.toFixed(0)}·紫${r.ziwei.score.toFixed(0)}${almOn() ? '·曆' + sgn(r.almanac.adj) : ''}${tsOn() && tsOf(r).has ? '·書' + sgn(tsOf(r).adj) : ''}</small>`
           + `<small class="tl">${r.almanac.time.tianShenType}${r.almanac.time.luck}時</small>`
           + `<small class="clk">${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}</small></td>`;
       });
@@ -224,7 +239,7 @@
     const ks = new Set(visibleKs());
     const list = [...results.values()].filter((r) => ks.has(r.k)).sort((a, b) => totalOf(b) - totalOf(a)).slice(0, 15);
     if (!list.length) { $('ranking').innerHTML = '<p class="hint">計算後顯示</p>'; return; }
-    let html = '<table class="rank"><thead><tr><th>#</th><th>日期</th><th>時辰（鐘錶時間）</th><th>四柱</th><th>總分</th><th>八字</th><th>紫微</th><th>農民曆</th><th>命宮主星</th></tr></thead><tbody>';
+    let html = '<table class="rank"><thead><tr><th>#</th><th>日期</th><th>時辰（鐘錶時間）</th><th>四柱</th><th>總分</th><th>八字</th><th>紫微</th><th>農民曆</th><th>通書</th><th>命宮主星</th></tr></thead><tbody>';
     list.forEach((r, i) => {
       const wd = WEEKDAY[new Date(Date.UTC(r.y, r.m - 1, r.d)).getUTCDay()];
       const ming = r.ziwei.four[0];
@@ -233,6 +248,7 @@
         + `<td class="gz">${r.gz.join(' ')}</td><td><b>${totalOf(r).toFixed(1)}</b></td>`
         + `<td>${r.bazi.score.toFixed(0)}</td><td>${r.ziwei.score.toFixed(0)}</td>`
         + `<td>${sgn(r.almanac.adj)}　${r.almanac.day.zhiXing}日·${r.almanac.time.tianShenType}${r.almanac.time.luck}時</td>`
+        + `<td>${tsOf(r).has ? `${sgn(tsOf(r).adj)}　${tsOf(r).lucky ? '吉時' : '非吉時'}${tsOf(r).entry.bad ? '·凶日' : ''}` : '—'}</td>`
         + `<td>${ming.majors.join('、') || '（無主星）'}</td></tr>`;
     });
     html += '</tbody></table>';
@@ -278,6 +294,7 @@
     h += `<p class="clock">建議鐘錶時間：<b>${E.fmtClock(r.clockStart + 15)} – ${E.fmtClock(r.clockEnd - 15)}</b>（完整時辰 ${E.fmtClock(r.clockStart)}–${E.fmtClock(r.clockEnd)}${opts.trueSolar ? `，已校正真太陽時 ${r.offset >= 0 ? '+' : ''}${r.offset.toFixed(1)} 分` : ''}）</p>`;
     r.warnings.forEach((w) => { h += `<p class="warnbox">⚠ ${w}</p>`; });
 
+    h += tongshuHtml(r);
     h += almanacHtml(r);
     h += '<div class="cols"><div>';
     h += `<h3>八字 <span class="pill">${b.score.toFixed(0)} 分</span></h3>`;
@@ -319,7 +336,7 @@
       const top = [...results.values()].filter((r) => ks.has(r.k)).sort((a, b) => totalOf(b) - totalOf(a)).slice(0, 5);
       h += `<div class="phead"><h1>寶寶剖腹產擇時報告</h1>`
         + `<p>期間 ${$('start').value} ～ ${$('end').value}　寶寶男　爸爸 1984/10/27、媽媽 1984/08/11　出生地 ${city}</p>`
-        + `<p>權重：八字 ${Math.round(o.wBazi * 100)}%、紫微 ${Math.round((1 - o.wBazi) * 100)}%　農民曆${almOn() ? '計入總分' : '不計分'}　`
+        + `<p>權重：八字 ${Math.round(o.wBazi * 100)}%、紫微 ${Math.round((1 - o.wBazi) * 100)}%　農民曆${almOn() ? '計入總分' : '不計分'}　通書${tsOn() ? '計入總分' : '不計分'}　`
         + `${o.trueSolar ? '已校正真太陽時' : '未校正真太陽時'}　子時${o.sect === 1 ? ' 23:00 換日' : ' 00:00 換日'}　`
         + `${$('dayOnly').checked ? '只列 07:00–19:00 時段' : '列出全部時辰'}　製表 ${stamp}</p></div>`;
       h += `<h2>排行榜（前 15 名）</h2>${$('ranking').innerHTML}`;
@@ -346,6 +363,27 @@
     window.print();
   }
   window.__buildPrint = buildPrint;
+
+  function tongshuHtml(r) {
+    const ts = tsOf(r);
+    if (!ts.has) {
+      return `<div class="almanac tsbox"><h3>通書（農民曆本）</h3><p class="hint">這一天還沒有通書資料（目前只抄錄到 1/15），不加減分。</p></div>`;
+    }
+    const e = ts.entry;
+    const chips = (str, cls) => (str ? str.split('、').map((x) => `<span class="chip ${cls}">${x}</span>`).join('') : '<span class="chip">無</span>');
+    const hours = E.BRANCHES.filter((b) => e.jishi.includes(b))
+      .map((b) => { const k = E.BRANCHES.indexOf(b); const sc = E.SHICHEN[k]; return `<span class="chip ${k === r.k ? 'yi now' : 'yi'}">${b}時 ${String(sc.start).padStart(2, '0')}–${String(sc.end).padStart(2, '0')}</span>`; }).join('');
+    let h = `<div class="almanac tsbox"><h3>通書（農民曆本） <span class="pill">${sgn(ts.adj)} 分${tsOn() ? '' : '（未計入）'}</span></h3><div class="alm-grid">`;
+    h += `<div class="wide"><b>每日吉時</b>${hours}</div>`;
+    if (e.bad) h += `<div class="wide"><b>日值</b><span class="chip ji">${e.bad}</span></div>`;
+    if (e.de) h += `<div><b>德日</b><span class="chip yi">${e.de}</span></div>`;
+    h += `<div><b>星宿建除</b>${e.jx}</div>`;
+    h += `<div><b>沖煞</b>${e.chong}</div><div><b>胎神</b>${e.tai}</div>`;
+    h += `<div class="wide"><b>宜</b>${chips(e.yi, 'yi')}</div>`;
+    h += `<div class="wide"><b>忌</b>${chips(e.ji, 'ji')}</div>`;
+    h += '</div>' + reasonList(ts.reasons) + '</div>';
+    return h;
+  }
 
   function almanacHtml(r) {
     const a = r.almanac, d = a.day, t = a.time;
@@ -416,6 +454,7 @@
   };
   $('dayOnly').onchange = () => { saveSettings(); renderGrid(); renderRanking(); };
   $('useAlmanac').onchange = () => { saveSettings(); renderGrid(); renderRanking(); if (selected) showDetail(selected); };
+  $('useTongshu').onchange = () => { saveSettings(); renderGrid(); renderRanking(); if (selected) showDetail(selected); };
   const paintBar = () => $('wBazi').style.setProperty('--p', $('wBazi').value + '%');
 
   loadSettings();
